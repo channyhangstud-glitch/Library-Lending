@@ -123,4 +123,16 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Seed Password
+    |--------------------------------------------------------------------------
+    |
+    | The first password of the accounts made by the seeders. Set your own
+    | SEED_PASSWORD in .env before seeding a database that others can reach.
+    |
+    */
+
+    'seed_password' => env('SEED_PASSWORD', 'password'),
+
 ];

@@ -23,8 +23,8 @@ class MemberController extends Controller
             ->withCount('activeLoans')
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = '%'.$request->string('search').'%';
-                $query->where(fn ($query) => $query->where('full_name', 'like', $search)
-                    ->orWhere('email', 'like', $search));
+                $query->where(fn ($query) => $query->whereLike('full_name', $search)
+                    ->orWhereLike('email', $search));
             })
             ->when($request->has('active'), fn ($query) => $request->boolean('active')
                 ? $query->active()

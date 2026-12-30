@@ -22,7 +22,7 @@ class AuthorController extends Controller
         $query = Author::query()
             ->withCount('books')
             ->when($request->filled('search'), function ($query) use ($request): void {
-                $query->where('full_name', 'like', '%'.$request->string('search').'%');
+                $query->whereLike('full_name', '%'.$request->string('search').'%');
             })
             ->orderBy('full_name')
             ->orderBy('author_id');

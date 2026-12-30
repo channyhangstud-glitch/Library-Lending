@@ -42,11 +42,11 @@ class LibraryDemoSeeder extends Seeder
 
         $librarian = User::firstOrCreate(
             ['email' => 'librarian@example.com'],
-            ['username' => 'librarian', 'password_hash' => 'password', 'role_id' => Role::where('role_name', Role::LIBRARIAN)->value('role_id')],
+            ['username' => 'librarian', 'password_hash' => config('app.seed_password'), 'role_id' => Role::where('role_name', Role::LIBRARIAN)->value('role_id')],
         );
         $memberUser = User::firstOrCreate(
             ['email' => 'member@example.com'],
-            ['username' => 'jane.member', 'password_hash' => 'password', 'role_id' => Role::where('role_name', Role::MEMBER)->value('role_id')],
+            ['username' => 'jane.member', 'password_hash' => config('app.seed_password'), 'role_id' => Role::where('role_name', Role::MEMBER)->value('role_id')],
         );
         $member = Member::firstOrCreate(
             ['user_id' => $memberUser->user_id],
