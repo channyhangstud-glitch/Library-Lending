@@ -18,11 +18,9 @@ class PublisherFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->unique()->company(),
-            'address' => fake()->address(),
-            'phone' => fake()->phoneNumber(),
-            'email' => fake()->unique()->companyEmail(),
-            'website' => fake()->url(),
+            'publisher_name' => fake()->unique()->company(),
+            'address' => fake()->streetAddress(),
+            'phone' => fake()->numerify('555-####'),
         ];
     }
 }

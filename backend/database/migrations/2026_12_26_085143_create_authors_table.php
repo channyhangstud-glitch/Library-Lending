@@ -7,16 +7,18 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. Skipped when the table came from LibraryLendingManagement.sql.
      */
     public function up(): void
     {
+        if (Schema::hasTable('authors')) {
+            return;
+        }
+
         Schema::create('authors', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->unique();
-            $table->text('bio')->nullable();
-            $table->date('birth_date')->nullable();
-            $table->timestamps();
+            $table->increments('author_id');
+            $table->string('full_name', 150);
+            $table->text('biography')->nullable();
         });
     }
 

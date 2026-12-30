@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['name', 'description'])]
+#[Fillable(['permission_key', 'description'])]
 class Permission extends Model
 {
     public const CATALOG_VIEW = 'catalog.view';
@@ -27,8 +27,14 @@ class Permission extends Model
 
     public const ROLES_MANAGE = 'roles.manage';
 
+    public const USERS_MANAGE = 'users.manage';
+
     /** @use HasFactory<PermissionFactory> */
     use HasFactory;
+
+    protected $primaryKey = 'permission_id';
+
+    public $timestamps = false;
 
     /**
      * @return list<string>
@@ -44,11 +50,12 @@ class Permission extends Model
             self::LOANS_MANAGE,
             self::ROLES_VIEW,
             self::ROLES_MANAGE,
+            self::USERS_MANAGE,
         ];
     }
 
     public function roles(): BelongsToMany
     {
-        return $this->belongsToMany(Role::class, 'role_permissions')->withTimestamps();
+        return $this->belongsToMany(Role::class, 'role_permissions', 'permission_id', 'role_id');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Exceptions\ConflictException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAuthorRequest;
 use App\Http\Requests\UpdateAuthorRequest;
@@ -21,10 +22,10 @@ class AuthorController extends Controller
         $query = Author::query()
             ->withCount('books')
             ->when($request->filled('search'), function ($query) use ($request): void {
-                $query->where('name', 'like', '%'.$request->string('search').'%');
+                $query->where('full_name', 'like', '%'.$request->string('search').'%');
             })
-            ->orderBy('name')
-            ->orderBy('id');
+            ->orderBy('full_name')
+            ->orderBy('author_id');
 
         return AuthorResource::collection($query->paginate(min($request->integer('per_page', 15), 100)));
     }
@@ -53,6 +54,10 @@ class AuthorController extends Controller
     public function destroy(Author $author): Response
     {
         $this->authorize('delete', $author);
+
+        if ($author->books()->exists()) {
+            throw new ConflictException('Cannot delete an author that still has books.');
+        }
 
         $author->delete();
 

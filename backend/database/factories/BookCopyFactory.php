@@ -21,9 +21,8 @@ class BookCopyFactory extends Factory
         return [
             'book_id' => Book::factory(),
             'barcode' => 'BC-'.fake()->unique()->numerify('########'),
+            'shelf_location' => fake()->randomElement(['A1', 'B2', 'C3', 'D4']),
             'status' => BookCopy::STATUS_AVAILABLE,
-            'location' => fake()->randomElement(['A1', 'B2', 'C3', 'D4']),
-            'acquired_at' => fake()->dateTimeBetween('-5 years', 'now')->format('Y-m-d'),
         ];
     }
 

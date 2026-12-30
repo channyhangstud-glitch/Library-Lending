@@ -15,13 +15,10 @@ class RoleResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'slug' => $this->slug,
+            'id' => $this->role_id,
+            'role_name' => $this->role_name,
             'description' => $this->description,
             'permissions' => $this->whenLoaded('permissions', fn () => PermissionResource::collection($this->permissions)),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
         ];
     }
 }

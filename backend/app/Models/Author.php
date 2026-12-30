@@ -8,26 +8,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['name', 'bio', 'birth_date'])]
+#[Fillable(['full_name', 'biography'])]
 class Author extends Model
 {
     /** @use HasFactory<AuthorFactory> */
     use HasFactory;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'birth_date' => 'date',
-        ];
-    }
+    protected $primaryKey = 'author_id';
+
+    public $timestamps = false;
 
     public function books(): BelongsToMany
     {
-        return $this->belongsToMany(Book::class, 'book_authors')->withTimestamps();
+        return $this->belongsToMany(Book::class, 'book_authors', 'author_id', 'book_id');
     }
 }

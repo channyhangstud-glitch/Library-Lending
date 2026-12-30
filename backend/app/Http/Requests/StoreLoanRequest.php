@@ -16,8 +16,8 @@ class StoreLoanRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (! $this->has('borrowed_at')) {
-            $this->merge(['borrowed_at' => now()->toDateTimeString()]);
+        if (! $this->has('issue_date')) {
+            $this->merge(['issue_date' => today()->toDateString()]);
         }
     }
 
@@ -27,11 +27,10 @@ class StoreLoanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'member_id' => ['required', 'integer', Rule::exists('members', 'id')],
-            'book_copy_id' => ['required', 'integer', Rule::exists('book_copies', 'id')],
-            'borrowed_at' => ['sometimes', 'date'],
-            'due_at' => ['required', 'date', 'after:borrowed_at'],
-            'notes' => ['nullable', 'string'],
+            'member_id' => ['required', 'integer', Rule::exists('members', 'member_id')],
+            'copy_id' => ['required', 'integer', Rule::exists('book_copies', 'copy_id')],
+            'issue_date' => ['sometimes', 'date'],
+            'due_date' => ['required', 'date', 'after:issue_date'],
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Exceptions\ConflictException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePublisherRequest;
 use App\Http\Requests\UpdatePublisherRequest;
@@ -21,10 +22,10 @@ class PublisherController extends Controller
         $query = Publisher::query()
             ->withCount('books')
             ->when($request->filled('search'), function ($query) use ($request): void {
-                $query->where('name', 'like', '%'.$request->string('search').'%');
+                $query->where('publisher_name', 'like', '%'.$request->string('search').'%');
             })
-            ->orderBy('name')
-            ->orderBy('id');
+            ->orderBy('publisher_name')
+            ->orderBy('publisher_id');
 
         return PublisherResource::collection($query->paginate(min($request->integer('per_page', 15), 100)));
     }
@@ -53,6 +54,10 @@ class PublisherController extends Controller
     public function destroy(Publisher $publisher): Response
     {
         $this->authorize('delete', $publisher);
+
+        if ($publisher->books()->exists()) {
+            throw new ConflictException('Cannot delete a publisher that still has books.');
+        }
 
         $publisher->delete();
 

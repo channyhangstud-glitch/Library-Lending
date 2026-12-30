@@ -27,14 +27,14 @@ class BookCopyController extends Controller
                 ? $query->available()
                 : $query->where('status', '!=', BookCopy::STATUS_AVAILABLE))
             ->orderBy('barcode')
-            ->orderBy('id');
+            ->orderBy('copy_id');
 
         return BookCopyResource::collection($query->paginate(min($request->integer('per_page', 15), 100)));
     }
 
     public function store(StoreBookCopyRequest $request): JsonResponse
     {
-        $copy = BookCopy::create($request->validated())->refresh();
+        $copy = BookCopy::create($request->validated());
 
         return BookCopyResource::make($copy->load('book'))->response()->setStatusCode(201);
     }
@@ -65,6 +65,10 @@ class BookCopyController extends Controller
 
         if ($bookCopy->activeLoan()->exists()) {
             throw new ConflictException('Cannot delete a copy with an active loan.');
+        }
+
+        if ($bookCopy->loans()->exists()) {
+            throw new ConflictException('Cannot delete a copy that has a loan history.');
         }
 
         $bookCopy->delete();

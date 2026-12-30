@@ -40,7 +40,7 @@ class BookController extends Controller
                     : $query->whereDoesntHave('availableCopies');
             })
             ->orderBy('title')
-            ->orderBy('id');
+            ->orderBy('book_id');
 
         return BookResource::collection($query->paginate(min($request->integer('per_page', 15), 100)));
     }
@@ -76,7 +76,11 @@ class BookController extends Controller
             throw new ConflictException('Cannot delete a book with currently borrowed copies.');
         }
 
-        $book->delete();
+        if ($book->copies()->exists()) {
+            throw new ConflictException('Cannot delete a book that still has copies.');
+        }
+
+        $this->books->delete($book);
 
         return response()->noContent();
     }

@@ -29,16 +29,12 @@ class StoreBookRequest extends FormRequest
         return [
             'title' => [$this->required, 'string', 'max:255'],
             'isbn' => [$this->required, 'string', 'max:20', Rule::unique('books', 'isbn')->ignore($this->route('book'))],
-            'publisher_id' => ['nullable', 'integer', Rule::exists('publishers', 'id')],
+            'publisher_id' => [$this->required, 'integer', Rule::exists('publishers', 'publisher_id')],
             'publication_year' => ['nullable', 'integer', 'min:1000', 'max:'.((int) date('Y') + 1)],
-            'edition' => ['nullable', 'string', 'max:50'],
-            'language' => ['sometimes', 'string', 'max:20'],
-            'pages' => ['nullable', 'integer', 'min:1'],
-            'description' => ['nullable', 'string'],
             'authors' => ['sometimes', 'array', 'min:1'],
-            'authors.*' => ['integer', Rule::exists('authors', 'id')],
-            'categories' => ['sometimes', 'array', 'min:1'],
-            'categories.*' => ['integer', Rule::exists('categories', 'id')],
+            'authors.*' => ['integer', Rule::exists('authors', 'author_id')],
+            'categories' => ['sometimes', 'array'],
+            'categories.*' => ['integer', Rule::exists('categories', 'category_id')],
         ];
     }
 }

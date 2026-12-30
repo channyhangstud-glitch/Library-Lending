@@ -19,8 +19,8 @@ class SyncRolePermissionsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'permissions' => ['required', 'array'],
-            'permissions.*' => ['integer', Rule::exists('permissions', 'id')],
+            'permissions' => ['present', 'array'],
+            'permissions.*' => ['integer', Rule::exists('permissions', 'permission_id')],
         ];
     }
 }

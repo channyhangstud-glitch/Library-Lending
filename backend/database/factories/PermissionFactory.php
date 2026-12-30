@@ -21,7 +21,7 @@ class PermissionFactory extends Factory
         $resource = fake()->unique()->word();
 
         return [
-            'name' => Str::slug($resource).'.'.fake()->randomElement(['view', 'manage']),
+            'permission_key' => Str::slug($resource).'.'.fake()->randomElement(['view', 'manage']),
             'description' => fake()->sentence(),
         ];
     }

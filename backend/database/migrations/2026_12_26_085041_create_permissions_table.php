@@ -7,15 +7,18 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. Skipped when the table came from LibraryLendingManagement.sql.
      */
     public function up(): void
     {
+        if (Schema::hasTable('permissions')) {
+            return;
+        }
+
         Schema::create('permissions', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->unique();
+            $table->increments('permission_id');
+            $table->string('permission_key', 100)->unique();
             $table->string('description')->nullable();
-            $table->timestamps();
         });
     }
 

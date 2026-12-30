@@ -18,9 +18,8 @@ class AuthorFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->unique()->name(),
-            'bio' => fake()->paragraph(),
-            'birth_date' => fake()->dateTimeBetween('-90 years', '-20 years')->format('Y-m-d'),
+            'full_name' => fake()->unique()->name(),
+            'biography' => fake()->paragraph(),
         ];
     }
 }

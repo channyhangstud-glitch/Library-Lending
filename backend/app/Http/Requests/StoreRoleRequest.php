@@ -22,8 +22,7 @@ class StoreRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [$this->required, 'string', 'max:255', Rule::unique('roles', 'name')->ignore($this->route('role'))],
-            'slug' => [$this->required, 'string', 'max:100', 'regex:/^[a-z0-9-]+$/', Rule::unique('roles', 'slug')->ignore($this->route('role'))],
+            'role_name' => [$this->required, 'string', 'max:50', Rule::unique('roles', 'role_name')->ignore($this->route('role'))],
             'description' => ['nullable', 'string', 'max:255'],
         ];
     }

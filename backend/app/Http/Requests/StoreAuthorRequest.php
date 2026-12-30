@@ -22,9 +22,8 @@ class StoreAuthorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [$this->required, 'string', 'max:255', Rule::unique('authors', 'name')->ignore($this->route('author'))],
-            'bio' => ['nullable', 'string'],
-            'birth_date' => ['nullable', 'date', 'before:today'],
+            'full_name' => [$this->required, 'string', 'max:150', Rule::unique('authors', 'full_name')->ignore($this->route('author'))],
+            'biography' => ['nullable', 'string'],
         ];
     }
 }

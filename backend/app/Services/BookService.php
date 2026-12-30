@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Book;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 class BookService
 {
@@ -29,6 +30,15 @@ class BookService
         $this->syncRelations($book, $data);
 
         return $book;
+    }
+
+    public function delete(Book $book): void
+    {
+        DB::transaction(function () use ($book): void {
+            $book->authors()->detach();
+            $book->categories()->detach();
+            $book->delete();
+        });
     }
 
     /**

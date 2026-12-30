@@ -7,16 +7,20 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. Skipped when the table came from LibraryLendingManagement.sql.
      */
     public function up(): void
     {
+        if (Schema::hasTable('book_categories')) {
+            return;
+        }
+
         Schema::create('book_categories', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('book_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
-            $table->unique(['book_id', 'category_id']);
-            $table->timestamps();
+            $table->unsignedInteger('book_id');
+            $table->unsignedInteger('category_id');
+            $table->primary(['book_id', 'category_id']);
+            $table->foreign('book_id')->references('book_id')->on('books');
+            $table->foreign('category_id')->references('category_id')->on('categories');
         });
     }
 
