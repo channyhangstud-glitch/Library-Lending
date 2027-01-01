@@ -7,16 +7,20 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. Skipped when the table came from LibraryLendingManagement.sql.
      */
     public function up(): void
     {
+        if (Schema::hasTable('role_permissions')) {
+            return;
+        }
+
         Schema::create('role_permissions', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('role_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('permission_id')->constrained()->cascadeOnDelete();
-            $table->unique(['role_id', 'permission_id']);
-            $table->timestamps();
+            $table->unsignedInteger('role_id');
+            $table->unsignedInteger('permission_id');
+            $table->primary(['role_id', 'permission_id']);
+            $table->foreign('role_id')->references('role_id')->on('roles');
+            $table->foreign('permission_id')->references('permission_id')->on('permissions');
         });
     }
 

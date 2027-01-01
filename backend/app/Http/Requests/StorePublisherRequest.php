@@ -22,11 +22,9 @@ class StorePublisherRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [$this->required, 'string', 'max:255', Rule::unique('publishers', 'name')->ignore($this->route('publisher'))],
+            'publisher_name' => [$this->required, 'string', 'max:150', Rule::unique('publishers', 'publisher_name')->ignore($this->route('publisher'))],
             'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'website' => ['nullable', 'url', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:20'],
         ];
     }
 }

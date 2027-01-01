@@ -7,21 +7,21 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. Skipped when the table came from LibraryLendingManagement.sql.
      */
     public function up(): void
     {
+        if (Schema::hasTable('books')) {
+            return;
+        }
+
         Schema::create('books', function (Blueprint $table) {
-            $table->id();
+            $table->increments('book_id');
+            $table->string('isbn', 20)->unique();
             $table->string('title');
-            $table->string('isbn')->nullable()->unique();
-            $table->foreignId('publisher_id')->nullable()->constrained()->nullOnDelete();
-            $table->unsignedSmallInteger('publication_year')->nullable();
-            $table->string('edition')->nullable();
-            $table->string('language')->default('en');
-            $table->unsignedInteger('pages')->nullable();
-            $table->text('description')->nullable();
-            $table->timestamps();
+            $table->integer('publication_year')->nullable();
+            $table->unsignedInteger('publisher_id');
+            $table->foreign('publisher_id')->references('publisher_id')->on('publishers');
         });
     }
 

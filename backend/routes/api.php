@@ -10,6 +10,7 @@ use App\Http\Controllers\API\MemberController;
 use App\Http\Controllers\API\PermissionController;
 use App\Http\Controllers\API\PublisherController;
 use App\Http\Controllers\API\RoleController;
+use App\Http\Controllers\API\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('v1.')->group(function () {
@@ -26,10 +27,11 @@ Route::prefix('v1')->name('v1.')->group(function () {
         Route::apiResource('publishers', PublisherController::class);
         Route::apiResource('book-copies', BookCopyController::class);
         Route::apiResource('members', MemberController::class);
+        Route::apiResource('users', UserController::class);
         Route::apiResource('roles', RoleController::class);
         Route::apiResource('permissions', PermissionController::class)->only(['index', 'show']);
 
-        Route::apiResource('loans', LoanController::class)->except(['update', 'destroy']);
+        Route::apiResource('loans', LoanController::class);
         Route::post('/loans/{loan}/return', [LoanController::class, 'returnLoan'])->name('loans.return');
         Route::post('/loans/{loan}/renew', [LoanController::class, 'renew'])->name('loans.renew');
 

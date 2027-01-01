@@ -7,21 +7,23 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. Skipped when the table came from LibraryLendingManagement.sql.
      */
     public function up(): void
     {
+        if (Schema::hasTable('members')) {
+            return;
+        }
+
         Schema::create('members', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->nullable()->unique()->constrained()->nullOnDelete();
-            $table->string('membership_number')->unique();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->string('phone')->nullable();
-            $table->text('address')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->date('joined_at');
-            $table->timestamps();
+            $table->increments('member_id');
+            $table->unsignedInteger('user_id');
+            $table->string('full_name', 150);
+            $table->string('email', 100)->nullable();
+            $table->string('phone', 20)->nullable();
+            $table->string('member_type', 20);
+            $table->string('status', 20);
+            $table->foreign('user_id')->references('user_id')->on('users');
         });
     }
 

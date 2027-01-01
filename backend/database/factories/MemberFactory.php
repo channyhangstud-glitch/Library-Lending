@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Member;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,20 +19,19 @@ class MemberFactory extends Factory
     public function definition(): array
     {
         return [
-            'membership_number' => 'MEM-'.fake()->unique()->numerify('######'),
-            'name' => fake()->name(),
+            'user_id' => User::factory(),
+            'full_name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'phone' => fake()->phoneNumber(),
-            'address' => fake()->address(),
-            'is_active' => true,
-            'joined_at' => fake()->dateTimeBetween('-5 years', 'now')->format('Y-m-d'),
+            'phone' => fake()->numerify('555-####'),
+            'member_type' => fake()->randomElement(Member::types()),
+            'status' => Member::STATUS_ACTIVE,
         ];
     }
 
     public function inactive(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'is_active' => false,
+            'status' => Member::STATUS_INACTIVE,
         ]);
     }
 }

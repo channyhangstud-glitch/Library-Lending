@@ -22,14 +22,12 @@ class StoreMemberRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['nullable', 'integer', Rule::unique('members', 'user_id')->ignore($this->route('member')), Rule::exists('users', 'id')],
-            'membership_number' => ['sometimes', 'string', 'max:50', Rule::unique('members', 'membership_number')->ignore($this->route('member'))],
-            'name' => [$this->required, 'string', 'max:255'],
-            'email' => [$this->required, 'email', 'max:255', Rule::unique('members', 'email')->ignore($this->route('member'))],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'address' => ['nullable', 'string'],
-            'is_active' => ['sometimes', 'boolean'],
-            'joined_at' => [$this->required, 'date'],
+            'user_id' => [$this->required, 'integer', Rule::unique('members', 'user_id')->ignore($this->route('member')), Rule::exists('users', 'user_id')],
+            'full_name' => [$this->required, 'string', 'max:150'],
+            'email' => [$this->required, 'email', 'max:100', Rule::unique('members', 'email')->ignore($this->route('member'))],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'member_type' => ['sometimes', 'string', Rule::in(Member::types())],
+            'status' => ['sometimes', 'string', Rule::in(Member::statuses())],
         ];
     }
 }

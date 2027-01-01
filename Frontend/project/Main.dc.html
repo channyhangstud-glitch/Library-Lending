@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Library lending desk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@500&display=swap">
+<style>
+body{margin:0}
+.lb button,.lb input,.lb select,.lb textarea{font:inherit;color:inherit;box-sizing:border-box}
+.lb button{cursor:pointer}
+.lb :focus-visible{outline:3px solid #d9468f;outline-offset:2px}
+.lb .nav:hover{background:#5a2a50}
+.lb .pri:hover{background:#6d1548}
+.lb .sec:hover{background:#f6eaf2}
+.lb table{border-collapse:separate;border-spacing:0;width:100%}
+.lb th,.lb td{text-align:left;padding:8px 12px;border-bottom:1px solid #eadfe7;vertical-align:middle}
+.lb tbody tr:hover>*{background:#fbf5f9}
+.lb tbody tr:last-child>*{border-bottom:0}
+@container (max-width:800px){
+.lb .shell{flex-direction:column}
+.lb .side{width:auto!important;padding:12px 16px!important;gap:8px!important}
+.lb .menu{flex-direction:row!important;overflow-x:auto!important;scrollbar-width:none}
+.lb .menu>*{flex:none;width:auto!important}
+.lb .grp,.lb .me{display:none!important}
+.lb .main{padding:20px 16px!important}
+.lb .week{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+</style>
+</helmet>
+<div class="lb" style="position: relative; container-type: inline-size; height: 100vh; min-height: 600px; overflow: hidden; background: #ffffff; color: #27121f; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div class="shell" style="display: flex; height: 100%">
+<div class="side" style="width: 236px; flex: none; box-sizing: border-box; padding: 24px 14px; background: #3b1433; color: #ffffff; display: flex; flex-direction: column; gap: 18px">
+<div style="padding: 0 10px; font-size: 21px; font-weight: 800; line-height: 1.1">Lending desk</div>
+<nav class="menu" aria-label="Sections" style="display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-height: 0; overflow-y: auto">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="11">
+<sc-if value="{{n.group}}" hint-placeholder-val="{{ false }}"><div class="grp" style="padding: 14px 10px 4px; font-size: 13px; color: #dcbfd4">{{n.group}}</div></sc-if>
+<button type="button" class="nav" onClick="{{n.go}}" aria-current="{{n.current}}" style="min-height: 44px; width: 100%; padding: 0 10px; border: 0; border-radius: 6px; background: {{n.bg}}; color: {{n.fg}}; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; white-space: nowrap"><span>{{n.label}}</span><span style="font-size: 13px; font-weight: 500">{{n.count}}</span></button>
+</sc-for>
+</nav>
+<div class="me" style="padding: 12px 10px 0; border-top: 1px solid #6a3b60; font-size: 14px"><div style="font-weight: 600">Dara Sok</div><div style="color: #dcbfd4">Librarian</div></div>
+</div>
+<main class="main" style="flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 28px 36px">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div><h1 style="margin: 0; font-size: 34px; font-weight: 800; line-height: 1.05">{{title}}</h1><p style="margin: 6px 0 0; color: #6b5164">{{intro}}</p></div>
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}"><button type="button" class="pri" onClick="{{create}}" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 6px; background: #8a1c5c; color: #ffffff; font-weight: 700">{{createLabel}}</button></sc-if>
+</div>
+<sc-if value="{{isLoans}}" hint-placeholder-val="{{ true }}">
+<div class="week" role="group" aria-label="Loans due by day" style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="8">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="padding: 12px; border: 2px solid {{d.line}}; border-radius: 6px; background: {{d.bg}}; color: {{d.fg}}; text-align: left; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600">{{d.label}}</span><span style="font-size: 38px; font-weight: 800; line-height: 1">{{d.n}}</span><span style="font-size: 13px">{{d.sub}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div role="group" aria-label="Filter" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 44px; padding: 0 14px; border: 1px solid {{t.line}}; border-radius: 6px; background: {{t.bg}}; color: {{t.fg}}; font-weight: 600">{{t.label}} {{t.n}}</button></sc-for>
+</div>
+<input id="search" type="search" aria-label="Search this list" placeholder="{{searchHint}}" value="{{query}}" onChange="{{search}}" style="flex: 0 1 300px; min-width: 200px; height: 44px; padding: 0 14px; border: 1px solid #a88a9f; border-radius: 6px; background: #ffffff; font-size: 16px">
+</div>
+<div style="overflow-x: auto; border: 1px solid #dccbd7; border-radius: 8px">
+<table style="min-width: 760px">
+<thead><tr>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="5"><th scope="col" aria-sort="{{c.aria}}" style="background: #f6eaf2; padding: 0 4px"><button type="button" onClick="{{c.sort}}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-weight: 700; font-size: 14px; white-space: nowrap">{{c.label}} {{c.arrow}}</button></th></sc-for>
+<th scope="col" style="background: #f6eaf2; font-size: 14px; text-align: right">Actions</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr>
+<th scope="row" style="font-weight: 400"><button type="button" onClick="{{r.view}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; text-align: left"><span style="display: block; font-weight: 700; color: #7a1650">{{r.main}}</span><span style="display: block; font-size: 13px; color: #6b5164">{{r.sub}}</span></button></th>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><td>
+<sc-if value="{{c.chip}}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; padding: 3px 9px; border-radius: 4px; background: {{c.bg}}; color: {{c.fg}}; font-size: 14px; font-weight: 700; white-space: nowrap">{{c.chip}}</span></sc-if>
+<sc-if value="{{c.code}}" hint-placeholder-val="{{ false }}"><span style="font-family: 'Spline Sans Mono', monospace; font-size: 14px; white-space: nowrap">{{c.code}}</span></sc-if>
+<span style="white-space: {{c.wrap}}">{{c.text}}</span><sc-if value="{{c.sub}}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 13px; color: {{c.subFg}}">{{c.sub}}</span></sc-if>
+</td></sc-for>
+<td><div style="display: flex; justify-content: flex-end; gap: 4px">
+<sc-if value="{{r.canReturn}}" hint-placeholder-val="{{ false }}"><button type="button" class="sec" onClick="{{r.giveBack}}" aria-label="{{r.returnLabel}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8a1c5c; border-radius: 6px; background: #ffffff; color: #7a1650; font-weight: 700">Return</button></sc-if>
+<button type="button" class="sec" onClick="{{r.edit}}" aria-label="{{r.editLabel}}" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"></path><path d="M13 7l4 4"></path></svg></button>
+<button type="button" class="sec" onClick="{{r.del}}" aria-label="{{r.delLabel}}" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #a8320a"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"></path></svg></button>
+</div></td>
+</tr></sc-for>
+</tbody>
+</table>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="padding: 40px 20px; text-align: center"><div style="font-size: 18px; font-weight: 700">Nothing matches</div><button type="button" class="sec" onClick="{{clear}}" style="margin-top: 12px; min-height: 44px; padding: 0 16px; border: 1px solid #a88a9f; border-radius: 6px; background: #ffffff; font-weight: 600">Clear search and filters</button></div></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: #6b5164"><span>{{range}} · sample data</span><div style="display: flex; gap: 6px"><button type="button" class="sec" onClick="{{prev}}" disabled="{{noPrev}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #cbb5c4; border-radius: 6px; background: #ffffff; font-weight: 600">Previous</button><button type="button" class="sec" onClick="{{next}}" disabled="{{noNext}}" style="min-height: 44px; padding: 0 14px; border: 1px solid #cbb5c4; border-radius: 6px; background: #ffffff; font-weight: 600">Next</button></div></div>
+</sc-if>
+<sc-if value="{{isMatrix}}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x: auto; border: 1px solid #dccbd7; border-radius: 8px">
+<table style="min-width: 640px"><thead><tr><th scope="col" style="background: #f6eaf2">Permission</th><sc-for list="{{matrixRoles}}" as="r" hint-placeholder-count="4"><th scope="col" style="background: #f6eaf2; text-align: center">{{r.role_name}}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{matrix}}" as="p" hint-placeholder-count="8"><tr><th scope="row" style="font-weight: 400"><span style="display: block; font-weight: 700">{{p.description}}</span><span style="font-family: 'Spline Sans Mono', monospace; font-size: 13px; color: #6b5164">{{p.permission_key}}</span></th><sc-for list="{{p.cells}}" as="c" hint-placeholder-count="4"><td style="text-align: center; padding: 0"><label style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 52px"><input type="checkbox" checked="{{c.on}}" onChange="{{c.flip}}" aria-label="{{c.label}}" style="width: 22px; height: 22px; accent-color: #8a1c5c"></label></td></sc-for></tr></sc-for></tbody></table>
+</div>
+</sc-if>
+</div>
+</main>
+</div>
+<sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(39,18,31,.5); display: flex; justify-content: flex-end; z-index: 2">
+<section role="dialog" aria-modal="true" aria-label="{{dTitle}}" tabindex="-1" ref="{{focus}}" onKeyDown="{{keys}}" style="width: 100%; max-width: 520px; height: 100%; background: #ffffff; display: flex; flex-direction: column; outline: none">
+<div style="padding: 20px 24px; background: #f6eaf2; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px"><div><h2 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.15">{{dTitle}}</h2><p style="margin: 4px 0 0; color: #6b5164">{{dSub}}</p></div>
+<button type="button" onClick="{{close}}" aria-label="Close" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></div>
+<div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 22px 24px">
+<sc-if value="{{viewing}}" hint-placeholder-val="{{ false }}">
+<dl style="margin: 0; display: grid; grid-template-columns: 140px minmax(0, 1fr); row-gap: 12px; column-gap: 16px"><sc-for list="{{facts}}" as="f" hint-placeholder-count="6"><dt style="color: #6b5164">{{f.label}}</dt><dd style="margin: 0; font-weight: 600; overflow-wrap: anywhere">{{f.value}}</dd></sc-for></dl>
+<sc-for list="{{related}}" as="g" hint-placeholder-count="1"><h3 style="margin: 28px 0 6px; font-size: 17px; font-weight: 700">{{g.title}}</h3><sc-for list="{{g.items}}" as="i" hint-placeholder-count="2"><div style="padding: 10px 0; border-top: 1px solid #eadfe7; display: flex; justify-content: space-between; gap: 16px"><span>{{i.label}}</span><span style="flex: none; font-weight: 600">{{i.state}}</span></div></sc-for></sc-for>
+</sc-if>
+<sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px">
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="6">
+<div style="grid-column: {{f.span}}; display: flex; flex-direction: column; gap: 6px">
+<label for="{{f.id}}" id="{{f.lid}}" style="font-weight: 600">{{f.label}}</label>
+<sc-if value="{{f.isInput}}" hint-placeholder-val="{{ true }}"><input id="{{f.id}}" type="{{f.type}}" value="{{f.value}}" onChange="{{f.set}}" aria-invalid="{{f.bad}}" autocomplete="off" style="width: 100%; height: 46px; padding: 0 12px; border: 1px solid {{f.line}}; border-radius: 6px; background: #ffffff; font-size: 16px"></sc-if>
+<sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea id="{{f.id}}" rows="4" value="{{f.value}}" onChange="{{f.set}}" style="width: 100%; padding: 10px 12px; border: 1px solid {{f.line}}; border-radius: 6px; background: #ffffff; font-size: 16px; resize: vertical"></textarea></sc-if>
+<sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select id="{{f.id}}" value="{{f.value}}" onChange="{{f.set}}" aria-invalid="{{f.bad}}" style="width: 100%; height: 46px; padding: 0 10px; border: 1px solid {{f.line}}; border-radius: 6px; background: #ffffff; font-size: 16px"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></sc-if>
+<sc-if value="{{f.isMulti}}" hint-placeholder-val="{{ false }}"><div role="group" aria-labelledby="{{f.lid}}" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="4"><button type="button" onClick="{{o.flip}}" aria-pressed="{{o.on}}" style="min-height: 44px; padding: 0 12px; border: 1px solid {{o.line}}; border-radius: 6px; background: {{o.bg}}; color: {{o.fg}}; font-weight: 600">{{o.t}}</button></sc-for></div></sc-if>
+<sc-if value="{{f.note}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: {{f.noteFg}}">{{f.note}}</span></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<div style="padding: 16px 24px; border-top: 1px solid #dccbd7; display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" class="sec" onClick="{{close}}" style="min-height: 46px; padding: 0 18px; border: 1px solid #a88a9f; border-radius: 6px; background: #ffffff; font-weight: 600">{{closeLabel}}</button>
+<button type="button" class="pri" onClick="{{commit}}" style="min-height: 46px; padding: 0 22px; border: 0; border-radius: 6px; background: #8a1c5c; color: #ffffff; font-weight: 700">{{commitLabel}}</button>
+</div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{confirm}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(39,18,31,.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 3">
+<section role="alertdialog" aria-modal="true" aria-label="{{cTitle}}" tabindex="-1" ref="{{focus}}" onKeyDown="{{keys}}" style="box-sizing: border-box; width: 100%; max-width: 460px; padding: 26px; border-radius: 10px; background: #ffffff; outline: none"><h2 style="margin: 0; font-size: 23px; font-weight: 800; line-height: 1.2">{{cTitle}}</h2><p style="margin: 10px 0 24px; font-size: 16px; color: #523a4b">{{cText}}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px"><button type="button" class="sec" onClick="{{close}}" style="min-height: 46px; padding: 0 18px; border: 1px solid #a88a9f; border-radius: 6px; background: #ffffff; font-weight: 600">{{cClose}}</button><sc-if value="{{canDelete}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{destroy}}" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 6px; background: #b0350a; color: #ffffff; font-weight: 700">Delete</button></sc-if></div></section>
+</div>
+</sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 4; box-sizing: border-box; max-width: calc(100% - 32px); padding: 6px 8px 6px 18px; border-radius: 8px; background: #27121f; color: #ffffff; display: flex; align-items: center; gap: 12px"><span>{{toast}}</span><button type="button" onClick="{{undo}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #ffb3d9; font-weight: 700">Undo</button><button type="button" onClick="{{hush}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #ffffff">Dismiss</button></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["loans","books","copies","members","authors","publishers","categories","users","roles","permissions","access"],"default":"loans"},"open":{"editor":null},"record":{"editor":null},"$preview":{"width":1360,"height":1000}}'>
+const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const asDate = (s) => new Date(s + 'T12:00:00');
+const nice = (s) => s ? asDate(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const gap = (s) => Math.round((asDate(s) - asDate(iso(0))) / 864e5);
+const make = (keys, rows) => rows.map((r) => Object.fromEntries(keys.split(' ').map((k, i) => [k, r[i]])));
+const seed = () => ({
+  authors: make('id full_name biography', [[1, 'Chinua Achebe', 'Nigerian novelist and critic.'], [2, 'Ursula K. Le Guin', 'American writer of speculative fiction.'], [3, 'Jane Austen', 'English novelist.'], [4, 'Terry Pratchett', 'English author of the Discworld series.'], [5, 'Neil Gaiman', 'English writer of novels and comics.'], [6, 'Donald Knuth', 'American computer scientist.'], [7, 'Toni Morrison', 'American novelist and editor.'], [8, 'Mary Shelley', 'English novelist.']]),
+  publishers: make('id publisher_name address phone', [[1, 'Harbour Press', '12 Quay Street', '555-0101'], [2, 'Northlight Books', '80 Mill Lane', '555-0102'], [3, 'Juniper House', '4 Orchard Road', '555-0103'], [4, 'Meridian Academic', '210 College Avenue', '555-0104']]),
+  categories: make('id category_name', [[1, 'Classics'], [2, 'Fantasy'], [3, 'Science fiction'], [4, 'Computing'], [5, 'Literary fiction'], [6, 'Horror']]),
+  books: make('id title isbn publication_year publisher_id authors categories', [[1, 'Things Fall Apart', 'SAMPLE-0001', 1958, 1, [1], [1, 5]], [2, 'A Wizard of Earthsea', 'SAMPLE-0002', 1968, 2, [2], [2]], [3, 'The Left Hand of Darkness', 'SAMPLE-0003', 1969, 2, [2], [3]], [4, 'Pride and Prejudice', 'SAMPLE-0004', 1813, 3, [3], [1]], [5, 'Good Omens', 'SAMPLE-0005', 1990, 1, [4, 5], [2]], [6, 'The Art of Computer Programming', 'SAMPLE-0006', 1968, 4, [6], [4]], [7, 'Beloved', 'SAMPLE-0007', 1987, 3, [7], [5]], [8, 'Frankenstein', 'SAMPLE-0008', 1818, 3, [8], [1, 6]], [9, 'Persuasion', 'SAMPLE-0009', 1817, 3, [3], [1]]]),
+  copies: make('id book_id barcode shelf_location status', [[1, 1, 'LIB-00101', 'A1-04', 'On loan'], [2, 1, 'LIB-00102', 'A1-04', 'Available'], [3, 2, 'LIB-00103', 'B2-11', 'On loan'], [4, 3, 'LIB-00104', 'B2-12', 'On loan'], [5, 4, 'LIB-00105', 'A1-01', 'On loan'], [6, 5, 'LIB-00106', 'B2-15', 'On loan'], [7, 5, 'LIB-00107', 'B2-15', 'Available'], [8, 6, 'LIB-00108', 'D4-02', 'On loan'], [9, 7, 'LIB-00109', 'A3-08', 'On loan'], [10, 8, 'LIB-00110', 'C1-06', 'Available'], [11, 8, 'LIB-00111', 'C1-06', 'Damaged'], [12, 4, 'LIB-00112', 'A1-01', 'Lost']]),
+  roles: make('id role_name description perms', [[1, 'Administrator', 'Full access to every section', [1, 2, 3, 4, 5, 6, 7, 8]], [2, 'Librarian', 'Runs the catalogue and the desk', [1, 2, 3, 4, 5, 6]], [3, 'Desk assistant', 'Issues and returns books', [1, 3, 4, 5]], [4, 'Member', 'Searches the catalogue', [1]]]),
+  permissions: make('id permission_key description', [[1, 'books.view', 'View the catalogue'], [2, 'books.manage', 'Add, edit and delete books'], [3, 'loans.issue', 'Issue loans'], [4, 'loans.return', 'Take returns'], [5, 'members.view', 'View members'], [6, 'members.manage', 'Add, edit and delete members'], [7, 'users.manage', 'Manage staff accounts'], [8, 'roles.manage', 'Change roles and access']]),
+  users: make('id username email role_id is_active', [[1, 'dara.sok', 'dara@example.org', 2, 'Yes'], [2, 'lina.chan', 'lina@example.org', 1, 'Yes'], [3, 'tom.reed', 'tom@example.org', 3, 'Yes'], [4, 'maya.ito', 'maya@example.org', 4, 'Yes'], [5, 'sam.okoro', 'sam@example.org', 4, 'Yes'], [6, 'old.desk', 'desk@example.org', 3, 'No']]),
+  members: make('id full_name email phone user_id member_type status', [[1, 'Maya Ito', 'maya@example.org', '555-0111', 4, 'Student', 'Active'], [2, 'Sam Okoro', 'sam@example.org', '555-0112', 5, 'Teacher', 'Active'], [3, 'Elena Novak', 'elena@example.org', '555-0113', '', 'Public', 'Active'], [4, 'Vuthy Lim', 'vuthy@example.org', '555-0114', '', 'Student', 'Suspended'], [5, 'Grace Adeyemi', 'grace@example.org', '555-0115', '', 'Public', 'Active'], [6, 'Jonas Berg', 'jonas@example.org', '555-0116', '', 'Teacher', 'Expired']]),
+  loans: make('id copy_id member_id processed_by_user_id issue_date due_date return_date', [[1041, 1, 1, 1, iso(-20), iso(-6), ''], [1042, 3, 4, 3, iso(-16), iso(-2), ''], [1043, 4, 2, 1, iso(-14), iso(0), ''], [1044, 5, 3, 1, iso(-12), iso(2), ''], [1045, 6, 5, 3, iso(-12), iso(2), ''], [1046, 8, 2, 1, iso(-9), iso(5), ''], [1047, 9, 1, 3, iso(-3), iso(11), ''], [1040, 10, 3, 1, iso(-30), iso(-16), iso(-18)], [1039, 2, 5, 3, iso(-34), iso(-20), iso(-19)], [1038, 7, 6, 1, iso(-40), iso(-26), iso(-27)]])
+});
+const F = (key, label, type, more) => ({ key, label, type, ...more });
+const R = { req: 1 };
+const E = {
+  loans: { t: 'Loans', one: 'loan', intro: 'Who has what, and when it comes back.', add: 'Issue a loan', fields: [F('member_id', 'Member', 'ref', { req: 1, ref: 'members', full: 1 }), F('copy_id', 'Book copy', 'ref', { req: 1, ref: 'copies', full: 1 }), F('issue_date', 'Issue date', 'date', R), F('due_date', 'Due date', 'date', R), F('processed_by_user_id', 'Processed by', 'ref', { req: 1, ref: 'users' }), F('return_date', 'Return date', 'date', { hint: 'Leave empty while on loan' })], cols: ['Book', 'Member', 'Issued', 'Due', 'Status'] },
+  books: { t: 'Books', one: 'book', intro: 'Titles in the catalogue, with their authors and categories.', add: 'Add a book', fields: [F('title', 'Title', 'text', { req: 1, full: 1 }), F('isbn', 'ISBN', 'text', { req: 1, uniq: 1 }), F('publication_year', 'Publication year', 'number'), F('publisher_id', 'Publisher', 'ref', { req: 1, ref: 'publishers', full: 1 }), F('authors', 'Authors', 'multi', { req: 1, ref: 'authors', full: 1 }), F('categories', 'Categories', 'multi', { ref: 'categories', full: 1 })], cols: ['Title', 'ISBN', 'Publisher', 'Categories', 'Copies available'] },
+  copies: { t: 'Book copies', one: 'copy', intro: 'Every physical copy, its barcode and its shelf.', add: 'Add a copy', fields: [F('book_id', 'Book', 'ref', { req: 1, ref: 'books', full: 1 }), F('barcode', 'Barcode', 'text', { req: 1, uniq: 1 }), F('shelf_location', 'Shelf location', 'text'), F('status', 'Status', 'select', { opts: ['Available', 'On loan', 'Damaged', 'Lost'], full: 1 })], cols: ['Book', 'Barcode', 'Shelf', 'Status'] },
+  members: { t: 'Members', one: 'member', intro: 'People who can borrow from the library.', add: 'Add a member', fields: [F('full_name', 'Full name', 'text', { req: 1, full: 1 }), F('email', 'Email', 'email', { req: 1, uniq: 1 }), F('phone', 'Phone', 'tel'), F('member_type', 'Member type', 'select', { opts: ['Student', 'Teacher', 'Public'] }), F('status', 'Status', 'select', { opts: ['Active', 'Suspended', 'Expired'] }), F('user_id', 'Linked user account', 'ref', { ref: 'users', full: 1, hint: 'Optional. Lets the member sign in.' })], cols: ['Name', 'Phone', 'Type', 'Books out', 'Status'] },
+  authors: { t: 'Authors', one: 'author', intro: 'Writers credited in the catalogue.', add: 'Add an author', fields: [F('full_name', 'Full name', 'text', { req: 1, full: 1 }), F('biography', 'Biography', 'area', { full: 1 })], cols: ['Name', 'Biography', 'Books'] },
+  publishers: { t: 'Publishers', one: 'publisher', intro: 'Publishers and how to reach them.', add: 'Add a publisher', fields: [F('publisher_name', 'Publisher name', 'text', { req: 1, full: 1 }), F('address', 'Address', 'area', { full: 1 }), F('phone', 'Phone', 'tel', { full: 1 })], cols: ['Name', 'Address', 'Phone', 'Books'] },
+  categories: { t: 'Categories', one: 'category', intro: 'Subjects used to group books.', add: 'Add a category', fields: [F('category_name', 'Category name', 'text', { req: 1, uniq: 1, full: 1 })], cols: ['Name', 'Books'] },
+  users: { t: 'Users', one: 'user', intro: 'Accounts that can sign in.', add: 'Add a user', fields: [F('username', 'Username', 'text', { req: 1, uniq: 1 }), F('role_id', 'Role', 'ref', { req: 1, ref: 'roles' }), F('email', 'Email', 'email', { req: 1, uniq: 1, full: 1 }), F('password', 'Password', 'password', { full: 1, hint: 'Design only: nothing typed here is kept' }), F('is_active', 'Can sign in', 'select', { opts: ['Yes', 'No'] })], cols: ['Username', 'Role', 'Status'] },
+  roles: { t: 'Roles', one: 'role', intro: 'Job types, and what each may do.', add: 'Add a role', fields: [F('role_name', 'Role name', 'text', { req: 1, uniq: 1, full: 1 }), F('description', 'Description', 'area', { full: 1 }), F('perms', 'Permissions', 'multi', { ref: 'permissions', full: 1 })], cols: ['Role', 'Users', 'Permissions'] },
+  permissions: { t: 'Permissions', one: 'permission', intro: 'Single actions that a role can be allowed to do.', add: 'Add a permission', fields: [F('permission_key', 'Permission key', 'text', { req: 1, uniq: 1, full: 1 }), F('description', 'Description', 'area', { req: 1, full: 1 })], cols: ['Description', 'Key', 'Given to'] }
+};
+const DEPS = { books: [['copies', 'book_id']], copies: [['loans', 'copy_id']], members: [['loans', 'member_id']], users: [['members', 'user_id'], ['loans', 'processed_by_user_id']], roles: [['users', 'role_id']], publishers: [['books', 'publisher_id']], authors: [['books', 'authors']], categories: [['books', 'categories']] };
+const TONE = { Overdue: ['#fbe0d3', '#8c2805'], Suspended: ['#fbe0d3', '#8c2805'], Lost: ['#fbe0d3', '#8c2805'], Damaged: ['#fff0c2', '#694800'], Expired: ['#ece8eb', '#523a4b'], Inactive: ['#ece8eb', '#523a4b'], Returned: ['#ece8eb', '#523a4b'], 'On loan': ['#f3d9ea', '#6d1548'], Active: ['#dcebfb', '#0f477c'], Available: ['#dcebfb', '#0f477c'] };
+const chip = (s) => ({ chip: s, bg: (TONE[s] || TONE.Expired)[0], fg: (TONE[s] || TONE.Expired)[1], key: s });
+const pair = (on) => on ? { bg: '#3b1433', fg: '#ffffff', line: '#3b1433' } : { bg: '#ffffff', fg: '#27121f', line: '#cbb5c4' };
+const plural = (n, w) => n + ' ' + (n === 1 ? w : w === 'copy' ? 'copies' : w + 's');
+
+class Component extends DCLogic {
+  state = { db: seed(), q: '', tab: 'All', day: '', sort: 0, dir: 0, page: 0, toast: '', before: null };
+  focus = (el) => { if (el) el.focus({ preventScroll: true }); };
+  get(k, id) { return this.state.db[k].find((x) => String(x.id) === String(id)) || {}; }
+  using(k, id) { return (DEPS[k] || []).map(([t, f]) => [t, this.state.db[t].filter((x) => Array.isArray(x[f]) ? x[f].includes(id) : String(x[f]) === String(id))]); }
+  label(k, r) {
+    if (k === 'copies') return this.get('books', r.book_id).title + ', ' + r.barcode;
+    if (k === 'loans') return this.get('books', this.get('copies', r.copy_id).book_id).title + ' to ' + this.get('members', r.member_id).full_name;
+    return r.title || r.full_name || r.publisher_name || r.category_name || r.username || r.role_name || r.description || '';
+  }
+  status(k, r) {
+    if (k === 'loans') return r.return_date ? 'Returned' : gap(r.due_date) < 0 ? 'Overdue' : 'On loan';
+    if (k === 'users') return r.is_active === 'Yes' ? 'Active' : 'Inactive';
+    return r.status || '';
+  }
+  names(k, ids) { return (ids || []).map((i) => this.label(k, this.get(k, i))).join(', '); }
+  row(k, r) {
+    const s = this.status(k, r), n = (t) => ({ text: t, key: t });
+    const uses = () => this.using(k, r.id).reduce((a, x) => a + x[1].length, 0);
+    if (k === 'loans') {
+      const c = this.get('copies', r.copy_id), g = gap(r.due_date);
+      const due = r.return_date ? 'Back ' + nice(r.return_date) : g < 0 ? plural(-g, 'day') + ' late' : g === 0 ? 'Today' : 'In ' + plural(g, 'day');
+      return [this.get('books', c.book_id).title, 'Loan ' + r.id + ', ' + c.barcode, [n(this.get('members', r.member_id).full_name), { text: nice(r.issue_date), key: r.issue_date }, { text: nice(r.due_date), key: r.due_date, sub: due, subFg: s === 'Overdue' ? '#8c2805' : '#6b5164' }, chip(s)]];
+    }
+    if (k === 'books') { const c = this.using(k, r.id)[0][1], a = c.filter((x) => x.status === 'Available').length; return [r.title, this.names('authors', r.authors) + (r.publication_year ? ', ' + r.publication_year : ''), [{ code: r.isbn, key: r.isbn }, n(this.get('publishers', r.publisher_id).publisher_name), n(this.names('categories', r.categories)), { text: a + ' of ' + c.length, key: a }]]; }
+    if (k === 'copies') return [this.get('books', r.book_id).title, 'Copy ' + r.id, [{ code: r.barcode, key: r.barcode }, n(r.shelf_location), chip(s)]];
+    if (k === 'members') return [r.full_name, r.email, [n(r.phone), n(r.member_type), n(this.state.db.loans.filter((l) => l.member_id === r.id && !l.return_date).length), chip(s)]];
+    if (k === 'authors') return [r.full_name, '', [n(r.biography), n(uses())]];
+    if (k === 'publishers') return [r.publisher_name, '', [n(r.address), n(r.phone), n(uses())]];
+    if (k === 'categories') return [r.category_name, '', [n(uses())]];
+    if (k === 'users') return [r.username, r.email, [n(this.get('roles', r.role_id).role_name), chip(s)]];
+    if (k === 'roles') return [r.role_name, r.description, [n(uses()), n((r.perms || []).length + ' of ' + this.state.db.permissions.length)]];
+    return [r.description, '', [{ code: r.permission_key, key: r.permission_key }, n(this.state.db.roles.filter((x) => x.perms.includes(r.id)).map((x) => x.role_name).join(', ') || 'No role')]];
+  }
+  start(k, mode, id) {
+    const r = id ? this.get(k, id) : {}, draft = { ...r };
+    if (!id) E[k].fields.forEach((f) => { draft[f.key] = f.type === 'multi' ? [] : f.opts ? f.opts[0] : ''; });
+    if (!id && k === 'loans') Object.assign(draft, { issue_date: iso(0), due_date: iso(14), processed_by_user_id: 1 });
+    return { k, mode, id, draft, err: {} };
+  }
+  panel() {
+    if (this.state.panel !== undefined) return this.state.panel;
+    if (!this.props.open) return null;
+    return this.first = this.first || this.start(this.props.screen || 'loans', this.props.open, Number(this.props.record) || undefined);
+  }
+  go(k) { this.setState({ screen: k, q: '', tab: 'All', day: '', sort: 0, dir: 0, page: 0, panel: null }); }
+  change(db, toast) { this.setState({ db, toast, before: this.state.db, panel: null }); }
+  put(key, v) { const p = this.panel(); this.setState({ panel: { ...p, draft: { ...p.draft, [key]: v }, err: { ...p.err, [key]: '' } } }); }
+  syncCopies(db, was, now) {
+    let copies = db.copies;
+    const mark = (id, s) => { copies = copies.map((c) => String(c.id) === String(id) ? { ...c, status: s } : c); };
+    if (was && !was.return_date) mark(was.copy_id, 'Available');
+    if (now && !now.return_date) mark(now.copy_id, 'On loan');
+    return { ...db, copies };
+  }
+  save() {
+    const p = this.panel(), d = { ...p.draft }, err = {}, db = this.state.db;
+    E[p.k].fields.forEach((f) => {
+      const v = d[f.key], blank = Array.isArray(v) ? !v.length : !String(v ?? '').trim();
+      if (f.req && blank) err[f.key] = f.type === 'ref' || f.type === 'multi' ? 'Choose one to continue' : 'Fill this in to continue';
+      else if (f.uniq && db[p.k].some((x) => x.id !== p.id && String(x[f.key]).toLowerCase() === String(v).trim().toLowerCase())) err[f.key] = 'Already used by another ' + E[p.k].one;
+      else if (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(v)) err[f.key] = 'Enter a full email address';
+      if (f.type === 'ref' && !blank) d[f.key] = Number(v);
+    });
+    if (p.k === 'loans' && d.due_date && d.due_date < d.issue_date) err.due_date = 'Must be on or after the issue date';
+    if (p.k === 'loans' && d.return_date && d.return_date < d.issue_date) err.return_date = 'Must be on or after the issue date';
+    if (Object.keys(err).length) return this.setState({ panel: { ...p, err } });
+    delete d.password;
+    const was = p.id && this.get(p.k, p.id);
+    if (!p.id) d.id = Math.max(0, ...db[p.k].map((x) => x.id)) + 1;
+    let next = { ...db, [p.k]: p.id ? db[p.k].map((x) => x.id === p.id ? d : x) : [d, ...db[p.k]] };
+    if (p.k === 'loans') next = this.syncCopies(next, was, d);
+    this.change(next, p.id ? 'Changes saved' : p.k === 'loans' ? 'Loan issued' : 'Added ' + this.label(p.k, d));
+  }
+  destroy() {
+    const p = this.panel(), r = this.get(p.k, p.id), db = this.state.db;
+    let next = { ...db, [p.k]: db[p.k].filter((x) => x.id !== p.id) };
+    if (p.k === 'loans') next = this.syncCopies(next, r, null);
+    if (p.k === 'permissions') next.roles = db.roles.map((x) => ({ ...x, perms: x.perms.filter((i) => i !== p.id) }));
+    this.change(next, 'Deleted ' + this.label(p.k, r));
+  }
+  giveBack(r) {
+    const now = { ...r, return_date: iso(0) }, db = this.state.db;
+    this.change(this.syncCopies({ ...db, loans: db.loans.map((x) => x.id === r.id ? now : x) }, r, now), this.label('loans', r).split(' to ')[0] + ' returned');
+  }
+  options(f, d) {
+    let l = this.state.db[f.ref];
+    if (f.ref === 'copies') l = l.filter((c) => c.status === 'Available' || c.id === Number(d.copy_id));
+    if (f.key === 'member_id') l = l.filter((m) => m.status === 'Active' || m.id === Number(d.member_id));
+    return l.map((x) => ({ v: String(x.id), t: this.label(f.ref, x), id: x.id }));
+  }
+  renderVals() {
+    const s = this.state, db = s.db, k = s.screen || this.props.screen || 'loans', isMatrix = k === 'access', e = E[k], p = this.panel();
+    const show = (panel) => this.setState({ panel, toast: '' });
+    const nav = [['loans', 'Lending'], ['members'], ['books', 'Catalogue'], ['copies'], ['authors'], ['publishers'], ['categories'], ['users', 'Staff and access'], ['roles'], ['permissions'], ['access']].map(([x, group]) => ({ group, label: x === 'access' ? 'Role permissions' : E[x].t, count: x === 'access' ? '' : db[x].length, go: () => this.go(x), current: x === k ? 'page' : undefined, bg: x === k ? '#ffffff' : 'transparent', fg: x === k ? '#3b1433' : '#ffffff' }));
+    const out = { nav, isMatrix, isList: !isMatrix, isLoans: k === 'loans', title: isMatrix ? 'Role permissions' : e.t, intro: isMatrix ? 'Tick what each role may do. Changes apply at once.' : e.intro, focus: this.focus, close: () => this.setState({ panel: null }), keys: (ev) => {
+      if (ev.key === 'Escape') { ev.stopPropagation(); this.setState({ panel: null }); }
+      if (ev.key === 'Tab') { const l = [...ev.currentTarget.querySelectorAll('button,input,select,textarea')], a = l[0], z = l[l.length - 1], at = ev.target; if (ev.shiftKey && (at === a || at === ev.currentTarget)) { ev.preventDefault(); z.focus(); } else if (!ev.shiftKey && at === z) { ev.preventDefault(); a.focus(); } }
+    }, toast: s.toast, undo: () => this.setState({ db: s.before, toast: '' }), hush: () => this.setState({ toast: '' }) };
+    if (isMatrix) {
+      out.matrixRoles = db.roles;
+      out.matrix = db.permissions.map((m) => ({ ...m, cells: db.roles.map((r) => ({ on: r.perms.includes(m.id), label: r.role_name + ': ' + m.description, flip: () => this.change({ ...db, roles: db.roles.map((x) => x.id === r.id ? { ...x, perms: x.perms.includes(m.id) ? x.perms.filter((i) => i !== m.id) : [...x.perms, m.id] } : x) }, r.role_name + ' access updated') })) }));
+    } else {
+      const all = db[k].map((r) => { const [main, sub, cells] = this.row(k, r); return { r, main, sub, cells: cells.map((c) => ({ text: '', sub: '', chip: '', code: '', ...c, wrap: c.sub || /^\d{1,2} \w+ \d{4}$/.test(c.text) ? 'nowrap' : 'normal' })), st: this.status(k, r) }; });
+      const kinds = [...new Set(all.map((x) => x.st).filter(Boolean))];
+      out.tabs = ['All', ...(s.tab !== 'All' && !kinds.includes(s.tab) ? [s.tab] : []), ...kinds].map((t) => ({ label: t, n: t === 'All' ? all.length : all.filter((x) => x.st === t).length, on: t === s.tab, ...pair(t === s.tab && !s.day), pick: () => this.setState({ tab: t, day: '', page: 0 }) }));
+      if (k === 'loans') {
+        const late = all.filter((x) => x.st === 'Overdue').length, on = s.tab === 'Overdue' && !s.day;
+        out.week = [{ label: 'Overdue', n: late, sub: 'chase now', on, bg: '#b0350a', fg: '#ffffff', line: on ? '#27121f' : '#b0350a', pick: () => this.setState({ tab: on ? 'All' : 'Overdue', day: '', page: 0 }) }].concat([0, 1, 2, 3, 4, 5, 6].map((i) => {
+          const d = iso(i), n = all.filter((x) => !x.r.return_date && x.r.due_date === d).length, sel = s.day === d;
+          return { label: i ? asDate(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' }) : 'Today', n, sub: 'due', on: sel, bg: n ? '#f3d9ea' : '#f8f4f7', fg: n ? '#4f1038' : '#6b5164', line: sel ? '#8a1c5c' : 'transparent', pick: () => this.setState({ day: sel ? '' : d, tab: 'All', page: 0 }) };
+        }));
+      }
+      const q = s.q.trim().toLowerCase();
+      let l = all.filter((x) => (s.tab === 'All' || x.st === s.tab) && (!s.day || (!x.r.return_date && x.r.due_date === s.day)) && (!q || [x.main, x.sub, ...x.cells.map((c) => c.text || c.code || c.chip)].join(' ').toLowerCase().includes(q)));
+      const val = (x) => s.sort ? x.cells[s.sort - 1].key : x.main;
+      if (s.dir) l = [...l].sort((a, b) => s.dir * (typeof val(a) === 'number' ? val(a) - val(b) : String(val(a) ?? '').localeCompare(String(val(b) ?? ''))));
+      const size = 8, page = Math.min(s.page, Math.max(0, Math.ceil(l.length / size) - 1)), cut = l.slice(page * size, page * size + size);
+      Object.assign(out, {
+        createLabel: e.add, create: () => show(this.start(k, 'new')), query: s.q, search: (ev) => this.setState({ q: ev.target.value, page: 0 }), searchHint: 'Search ' + e.t.toLowerCase(),
+        cols: e.cols.map((c, i) => ({ label: c, arrow: s.dir && s.sort === i ? (s.dir > 0 ? '↑' : '↓') : '', aria: s.dir && s.sort === i ? (s.dir > 0 ? 'ascending' : 'descending') : 'none', sort: () => this.setState({ sort: i, dir: s.sort === i && s.dir === 1 ? -1 : 1 }) })),
+        rows: cut.map((x) => ({ ...x, view: () => show(this.start(k, 'view', x.r.id)), edit: () => show(this.start(k, 'edit', x.r.id)), del: () => show(this.start(k, 'delete', x.r.id)), editLabel: 'Edit ' + x.main, delLabel: 'Delete ' + x.main, returnLabel: 'Return ' + x.main, canReturn: k === 'loans' && !x.r.return_date, giveBack: () => this.giveBack(x.r) })),
+        empty: !l.length, clear: () => this.setState({ q: '', tab: 'All', day: '' }), range: l.length ? (page * size + 1) + ' to ' + (page * size + cut.length) + ' of ' + l.length : 'No results',
+        prev: () => this.setState({ page: page - 1 }), next: () => this.setState({ page: page + 1 }), noPrev: page === 0, noNext: (page + 1) * size >= l.length
+      });
+    }
+    if (p) {
+      const pe = E[p.k], r = p.id ? this.get(p.k, p.id) : {}, name = p.id ? this.label(p.k, r) : '', uses = p.id ? this.using(p.k, p.id).filter((x) => x[1].length) : [];
+      if (p.mode === 'delete') {
+        const held = uses.map(([t, x]) => plural(x.length, E[t].one)).join(' and ');
+        Object.assign(out, { confirm: true, canDelete: !held, cClose: held ? 'Close' : 'Keep it', destroy: () => this.destroy(), cTitle: held ? 'This ' + pe.one + ' can’t be deleted yet' : 'Delete this ' + pe.one + '?', cText: held ? name + ' is linked to ' + held + '. Move or delete those first.' : name + ' will be removed' + (p.k === 'loans' && !r.return_date ? ', and the copy will show as available' : p.k === 'permissions' ? ' from every role that has it' : '') + '.' });
+      } else {
+        const viewing = p.mode === 'view', d = p.draft;
+        const text = (f) => { const v = r[f.key]; return (f.type === 'password' ? 'Hidden' : f.type === 'multi' ? this.names(f.ref, v) : f.type === 'ref' ? (v ? this.label(f.ref, this.get(f.ref, v)) : '') : f.type === 'date' ? nice(v) : v) || 'Not set'; };
+        Object.assign(out, {
+          drawer: true, viewing, editing: !viewing, dTitle: viewing ? name : p.id ? 'Edit ' + pe.one : pe.add, dSub: viewing ? pe.one[0].toUpperCase() + pe.one.slice(1) + ' ' + r.id : p.id ? name : 'Saved to ' + pe.t.toLowerCase(), closeLabel: viewing ? 'Close' : 'Cancel', commitLabel: viewing ? 'Edit' : p.id ? 'Save changes' : pe.add, commit: () => viewing ? show(this.start(p.k, 'edit', p.id)) : this.save(),
+          facts: viewing ? pe.fields.map((f) => ({ label: f.label, value: text(f) })) : [],
+          related: viewing ? uses.map(([t, x]) => ({ title: E[t].t, items: x.map((i) => ({ label: this.label(t, i), state: this.status(t, i) })) })) : [],
+          fields: viewing ? [] : pe.fields.map((f) => {
+            const bad = p.err[f.key], v = d[f.key], multi = f.type === 'multi', sel = f.type === 'ref' || f.type === 'select';
+            const opts = multi ? this.options(f, d).map((o) => { const on = v.includes(o.id); return { ...o, on, ...pair(on), flip: () => this.put(f.key, on ? v.filter((i) => i !== o.id) : [...v, o.id]) }; }) : f.type === 'ref' ? [{ v: '', t: f.req ? 'Choose…' : 'None' }, ...this.options(f, d)] : (f.opts || []).map((o) => ({ v: o, t: o }));
+            return { id: 'f-' + f.key, lid: 'l-' + f.key, label: f.label + (f.req ? '' : ' (optional)'), span: f.full ? '1 / -1' : 'auto', type: f.type, value: String(v ?? ''), set: (ev) => this.put(f.key, ev.target.value), isInput: !multi && !sel && f.type !== 'area', isArea: f.type === 'area', isSelect: sel, isMulti: multi, opts, bad: !!bad, line: bad ? '#b0350a' : '#a88a9f', note: bad || f.hint, noteFg: bad ? '#8c2805' : '#6b5164' };
+          })
+        });
+      }
+    }
+    return out;
+  }
+}
+</script>
+</body>
+</html>

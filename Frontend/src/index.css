@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+
+  --color-page: #170d14;
+  --color-surface: #20131c;
+  --color-ink: #f7edf3;
+  --color-muted: #c3abbb;
+  --color-plum: #2e1028;
+  --color-plum-soft: #45203c;
+  --color-plum-line: #6a3b60;
+  --color-plum-text: #dcbfd4;
+  --color-berry: #a8246f;
+  --color-berry-dark: #bd2f7f;
+  --color-link: #ff9fd0;
+  --color-blush: #2f1c29;
+  --color-blush-light: #281822;
+  --color-blush-strong: #4f2143;
+  --color-line: #49323f;
+  --color-line-strong: #8a6a80;
+  --color-alert: #b0350a;
+  --color-alert-dark: #c4410f;
+  --color-alert-soft: #4d1e0e;
+  --color-alert-text: #ffad8a;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-page font-sans text-[15px] leading-normal text-ink;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    @apply cursor-not-allowed opacity-45;
+  }
+  :focus-visible {
+    outline: 3px solid #d9468f;
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(5 2 4 / 0.7);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold;
+  }
+  .btn-primary {
+    @apply bg-berry font-bold text-white hover:bg-berry-dark;
+  }
+  .btn-secondary {
+    @apply border border-line-strong bg-surface hover:bg-blush;
+  }
+  .btn-danger {
+    @apply bg-alert font-bold text-white hover:bg-alert-dark;
+  }
+  .btn-icon {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-blush;
+  }
+  .field {
+    @apply w-full rounded-md border border-line-strong bg-surface px-3 text-base aria-invalid:border-alert-text;
+  }
+}

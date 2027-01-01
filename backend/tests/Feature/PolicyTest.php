@@ -29,12 +29,12 @@ class PolicyTest extends TestCase
     private const ABILITIES = [
         'catalog' => ['viewAny', 'view', 'create', 'update', 'delete'],
         'members' => ['viewAny', 'view', 'create', 'update', 'delete'],
-        'loans' => ['viewAny', 'view', 'create', 'return', 'renew'],
+        'loans' => ['viewAny', 'view', 'create', 'update', 'delete', 'return', 'renew'],
         'roles' => ['viewAny', 'view', 'create', 'update', 'delete'],
     ];
 
     private const ROLE_PERMISSIONS = [
-        'admin' => [
+        Role::ADMINISTRATOR => [
             Permission::CATALOG_VIEW,
             Permission::CATALOG_MANAGE,
             Permission::MEMBERS_VIEW,
@@ -44,7 +44,7 @@ class PolicyTest extends TestCase
             Permission::ROLES_VIEW,
             Permission::ROLES_MANAGE,
         ],
-        'librarian' => [
+        Role::LIBRARIAN => [
             Permission::CATALOG_VIEW,
             Permission::CATALOG_MANAGE,
             Permission::MEMBERS_VIEW,
@@ -53,7 +53,7 @@ class PolicyTest extends TestCase
             Permission::LOANS_MANAGE,
             Permission::ROLES_VIEW,
         ],
-        'member' => [Permission::CATALOG_VIEW],
+        Role::MEMBER => [Permission::CATALOG_VIEW],
     ];
 
     /**
@@ -63,7 +63,7 @@ class PolicyTest extends TestCase
     {
         $cases = [];
 
-        foreach (self::ROLE_PERMISSIONS as $roleSlug => $grantedPermissions) {
+        foreach (self::ROLE_PERMISSIONS as $roleName => $grantedPermissions) {
             foreach (self::MODEL_GROUPS as $group => $models) {
                 foreach ($models as $modelClass) {
                     foreach (self::ABILITIES[$group] as $ability) {
@@ -71,9 +71,9 @@ class PolicyTest extends TestCase
                             ? $group.'.view'
                             : $group.'.manage';
 
-                        $key = $roleSlug.'_'.$group.'_'.$ability;
+                        $key = $roleName.'_'.class_basename($modelClass).'_'.$ability;
                         $cases[$key] = [
-                            $roleSlug,
+                            $roleName,
                             $modelClass,
                             $ability,
                             in_array($required, $grantedPermissions, true),
@@ -87,10 +87,10 @@ class PolicyTest extends TestCase
     }
 
     #[DataProvider('permissionMatrix')]
-    public function test_policy_ability_matches_role_permissions(string $roleSlug, string $modelClass, string $ability, bool $expected): void
+    public function test_policy_ability_matches_role_permissions(string $roleName, string $modelClass, string $ability, bool $expected): void
     {
         $this->seedRoles();
-        $user = $this->userWithRoleSlug($roleSlug);
+        $user = $this->userWithRole($roleName);
 
         $this->assertSame($expected, $user->can($ability, $modelClass));
     }

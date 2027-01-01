@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Exceptions\ConflictException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
@@ -21,10 +22,10 @@ class CategoryController extends Controller
         $query = Category::query()
             ->withCount('books')
             ->when($request->filled('search'), function ($query) use ($request): void {
-                $query->where('name', 'like', '%'.$request->string('search').'%');
+                $query->where('category_name', 'like', '%'.$request->string('search').'%');
             })
-            ->orderBy('name')
-            ->orderBy('id');
+            ->orderBy('category_name')
+            ->orderBy('category_id');
 
         return CategoryResource::collection($query->paginate(min($request->integer('per_page', 15), 100)));
     }
@@ -53,6 +54,10 @@ class CategoryController extends Controller
     public function destroy(Category $category): Response
     {
         $this->authorize('delete', $category);
+
+        if ($category->books()->exists()) {
+            throw new ConflictException('Cannot delete a category that still has books.');
+        }
 
         $category->delete();
 

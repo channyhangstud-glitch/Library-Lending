@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\BookCopy;
 use App\Models\Loan;
 use App\Models\Member;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,28 +21,29 @@ class LoanFactory extends Factory
     public function definition(): array
     {
         return [
+            'copy_id' => BookCopy::factory(),
             'member_id' => Member::factory(),
-            'book_copy_id' => BookCopy::factory(),
-            'borrowed_at' => now()->subDays(3),
-            'due_at' => now()->addDays(11),
-            'returned_at' => null,
-            'renewed_count' => 0,
-            'notes' => null,
+            'processed_by_user_id' => User::factory(),
+            'issue_date' => today()->subDays(3),
+            'due_date' => today()->addDays(11),
+            'return_date' => null,
+            'loan_status' => Loan::STATUS_BORROWED,
         ];
     }
 
     public function returned(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'returned_at' => now()->subDay(),
+            'return_date' => today()->subDay(),
+            'loan_status' => Loan::STATUS_RETURNED,
         ]);
     }
 
     public function overdue(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'borrowed_at' => now()->subDays(30),
-            'due_at' => now()->subDays(16),
+            'issue_date' => today()->subDays(30),
+            'due_date' => today()->subDays(16),
         ]);
     }
 }

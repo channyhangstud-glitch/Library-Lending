@@ -12,7 +12,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Illuminate\Support\Str;
 
 class MemberController extends Controller
 {
@@ -24,23 +23,22 @@ class MemberController extends Controller
             ->withCount('activeLoans')
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = '%'.$request->string('search').'%';
-                $query->where(fn ($query) => $query->where('name', 'like', $search)
-                    ->orWhere('email', 'like', $search)
-                    ->orWhere('membership_number', 'like', $search));
+                $query->where(fn ($query) => $query->where('full_name', 'like', $search)
+                    ->orWhere('email', 'like', $search));
             })
-            ->when($request->has('active'), fn ($query) => $query->where('is_active', $request->boolean('active')))
-            ->orderBy('name')
-            ->orderBy('id');
+            ->when($request->has('active'), fn ($query) => $request->boolean('active')
+                ? $query->active()
+                : $query->where('status', '!=', Member::STATUS_ACTIVE))
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')))
+            ->orderBy('full_name')
+            ->orderBy('member_id');
 
         return MemberResource::collection($query->paginate(min($request->integer('per_page', 15), 100)));
     }
 
     public function store(StoreMemberRequest $request): JsonResponse
     {
-        $data = $request->validated();
-        $data['membership_number'] ??= 'MEM-'.Str::upper(Str::random(8));
-
-        $member = Member::create($data);
+        $member = Member::create($request->validated());
 
         return MemberResource::make($member->loadCount('activeLoans'))->response()->setStatusCode(201);
     }
@@ -65,6 +63,10 @@ class MemberController extends Controller
 
         if ($member->activeLoans()->exists()) {
             throw new ConflictException('Cannot delete a member with active loans.');
+        }
+
+        if ($member->loans()->exists()) {
+            throw new ConflictException('Cannot delete a member who has a loan history.');
         }
 
         $member->delete();

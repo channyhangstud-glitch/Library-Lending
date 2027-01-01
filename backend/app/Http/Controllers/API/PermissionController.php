@@ -13,7 +13,7 @@ class PermissionController extends Controller
     {
         $this->authorize('viewAny', Permission::class);
 
-        return PermissionResource::collection(Permission::orderBy('name')->orderBy('id')->get());
+        return PermissionResource::collection(Permission::orderBy('permission_key')->get());
     }
 
     public function show(Permission $permission): PermissionResource

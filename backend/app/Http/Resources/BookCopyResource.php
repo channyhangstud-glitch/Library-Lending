@@ -15,16 +15,13 @@ class BookCopyResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'id' => $this->copy_id,
             'book_id' => $this->book_id,
             'book' => $this->whenLoaded('book', fn () => new BookResource($this->book)),
             'barcode' => $this->barcode,
+            'shelf_location' => $this->shelf_location,
             'status' => $this->status,
-            'location' => $this->location,
-            'acquired_at' => $this->acquired_at?->toDateString(),
             'active_loan' => $this->whenLoaded('activeLoan', fn () => new LoanResource($this->activeLoan)),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
         ];
     }
 }

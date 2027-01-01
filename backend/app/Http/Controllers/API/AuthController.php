@@ -21,11 +21,15 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request): JsonResponse
     {
-        $role = Role::where('slug', 'member')->firstOrFail();
+        $role = Role::where('role_name', Role::MEMBER)->firstOrFail();
+
+        $data = $request->validated();
 
         $user = User::create([
-            ...$request->validated(),
-            'role_id' => $role->id,
+            'role_id' => $role->role_id,
+            'username' => $data['username'],
+            'email' => $data['email'],
+            'password_hash' => $data['password'],
         ]);
 
         return response()->json([
@@ -40,7 +44,7 @@ class AuthController extends Controller
 
         $user = User::with('role.permissions')->where('email', $credentials['email'])->first();
 
-        if ($user === null || ! Hash::check($credentials['password'], $user->password)) {
+        if ($user === null || ! $user->is_active || ! $this->passwordMatches($credentials['password'], $user)) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 
@@ -60,5 +64,13 @@ class AuthController extends Controller
         $this->tokens->revoke($request->user());
 
         return response()->noContent();
+    }
+
+    /**
+     * Imported accounts can hold a placeholder instead of a real hash; those never match.
+     */
+    private function passwordMatches(string $password, User $user): bool
+    {
+        return Hash::isHashed($user->password_hash) && Hash::check($password, $user->password_hash);
     }
 }

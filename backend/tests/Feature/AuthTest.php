@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -16,7 +17,7 @@ class AuthTest extends TestCase
         $this->seedRoles();
 
         $response = $this->postJson('/api/v1/register', [
-            'name' => 'New Reader',
+            'username' => 'new.reader',
             'email' => 'reader@example.com',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
@@ -24,11 +25,11 @@ class AuthTest extends TestCase
 
         $response->assertCreated()
             ->assertJsonPath('user.email', 'reader@example.com')
-            ->assertJsonPath('user.role.slug', 'member')
+            ->assertJsonPath('user.role.role_name', Role::MEMBER)
             ->assertJsonStructure(['token']);
 
-        $this->assertDatabaseHas('users', ['email' => 'reader@example.com', 'role_id' => Role::where('slug', 'member')->value('id')]);
-        $this->assertNotNull(User::where('email', 'reader@example.com')->value('api_token'));
+        $this->assertDatabaseHas('users', ['email' => 'reader@example.com', 'role_id' => Role::where('role_name', Role::MEMBER)->value('role_id')]);
+        $this->withHeader('Authorization', 'Bearer '.$response->json('token'))->getJson('/api/v1/me')->assertOk();
     }
 
     public function test_register_rejects_duplicate_email_422(): void
@@ -36,14 +37,14 @@ class AuthTest extends TestCase
         $this->seedRoles();
 
         $this->postJson('/api/v1/register', [
-            'name' => 'First Reader',
+            'username' => 'first.reader',
             'email' => 'reader@example.com',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
         ])->assertCreated();
 
         $this->postJson('/api/v1/register', [
-            'name' => 'Second Reader',
+            'username' => 'second.reader',
             'email' => 'reader@example.com',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
@@ -58,8 +59,8 @@ class AuthTest extends TestCase
             'email' => 'admin@example.com',
             'password' => 'password',
         ])->assertOk()
-            ->assertJsonPath('user.role.slug', 'admin')
-            ->assertJsonFragment(['name' => 'catalog.view'])
+            ->assertJsonPath('user.role.role_name', Role::ADMINISTRATOR)
+            ->assertJsonFragment(['permission_key' => 'catalog.view'])
             ->assertJsonStructure(['token']);
     }
 
@@ -88,25 +89,56 @@ class AuthTest extends TestCase
     public function test_me_returns_authenticated_user(): void
     {
         $this->seedRoles();
-        $user = $this->userWithRoleSlug('librarian');
+        $user = $this->userWithRole(Role::LIBRARIAN);
 
         $this->withApiToken($user)
             ->getJson('/api/v1/me')
             ->assertOk()
-            ->assertJsonPath('data.id', $user->id)
-            ->assertJsonPath('data.role.slug', 'librarian');
+            ->assertJsonPath('data.id', $user->user_id)
+            ->assertJsonPath('data.role.role_name', Role::LIBRARIAN);
     }
 
     public function test_logout_revokes_token(): void
     {
         $this->seedRoles();
-        $user = $this->userWithRoleSlug('member');
+        $user = $this->userWithRole(Role::MEMBER);
 
         $this->withApiToken($user)
             ->postJson('/api/v1/logout')
             ->assertNoContent();
 
         $this->getJson('/api/v1/me')->assertUnauthorized();
-        $this->assertDatabaseHas('users', ['id' => $user->id, 'api_token' => null]);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_login_rejects_inactive_account_422(): void
+    {
+        User::factory()->inactive()->create(['email' => 'inactive@example.com']);
+
+        $this->postJson('/api/v1/login', [
+            'email' => 'inactive@example.com',
+            'password' => 'password',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['email']);
+    }
+
+    public function test_deactivated_user_token_returns_401(): void
+    {
+        $this->seedRoles();
+        $user = $this->userWithRole(Role::LIBRARIAN);
+        $this->withApiToken($user);
+        $user->update(['is_active' => false]);
+
+        $this->getJson('/api/v1/me')->assertUnauthorized();
+    }
+
+    public function test_login_rejects_account_with_placeholder_hash_422(): void
+    {
+        $user = User::factory()->create(['email' => 'sample@example.com']);
+        DB::table('users')->where('user_id', $user->user_id)->update(['password_hash' => 'SAMPLE_NOT_A_REAL_HASH']);
+
+        $this->postJson('/api/v1/login', [
+            'email' => 'sample@example.com',
+            'password' => 'SAMPLE_NOT_A_REAL_HASH',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['email']);
     }
 }

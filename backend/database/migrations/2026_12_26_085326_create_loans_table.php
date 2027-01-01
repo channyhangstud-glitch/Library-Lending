@@ -7,23 +7,26 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. Skipped when the table came from LibraryLendingManagement.sql.
      */
     public function up(): void
     {
+        if (Schema::hasTable('loans')) {
+            return;
+        }
+
         Schema::create('loans', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('member_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('book_copy_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('issued_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->dateTime('borrowed_at');
-            $table->dateTime('due_at');
-            $table->dateTime('returned_at')->nullable();
-            $table->unsignedTinyInteger('renewed_count')->default(0);
-            $table->text('notes')->nullable();
-            $table->index(['member_id', 'returned_at']);
-            $table->index(['due_at', 'returned_at']);
-            $table->timestamps();
+            $table->increments('loan_id');
+            $table->unsignedInteger('copy_id');
+            $table->unsignedInteger('member_id');
+            $table->unsignedInteger('processed_by_user_id');
+            $table->date('issue_date');
+            $table->date('due_date');
+            $table->date('return_date')->nullable();
+            $table->string('loan_status', 20);
+            $table->foreign('copy_id')->references('copy_id')->on('book_copies');
+            $table->foreign('member_id')->references('member_id')->on('members');
+            $table->foreign('processed_by_user_id')->references('user_id')->on('users');
         });
     }
 

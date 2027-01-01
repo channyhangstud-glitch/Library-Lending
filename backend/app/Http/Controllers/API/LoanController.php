@@ -5,16 +5,18 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RenewLoanRequest;
 use App\Http\Requests\StoreLoanRequest;
+use App\Http\Requests\UpdateLoanRequest;
 use App\Http\Resources\LoanResource;
 use App\Models\Loan;
 use App\Services\LoanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class LoanController extends Controller
 {
-    private const RELATIONS = ['member', 'bookCopy.book', 'issuedBy'];
+    private const RELATIONS = ['member', 'copy.book', 'processedBy'];
 
     public function __construct(private readonly LoanService $loans) {}
 
@@ -25,12 +27,12 @@ class LoanController extends Controller
         $query = Loan::query()
             ->with(self::RELATIONS)
             ->when($request->filled('member_id'), fn ($query) => $query->where('member_id', $request->integer('member_id')))
-            ->when($request->filled('book_copy_id'), fn ($query) => $query->where('book_copy_id', $request->integer('book_copy_id')))
+            ->when($request->filled('copy_id'), fn ($query) => $query->where('copy_id', $request->integer('copy_id')))
             ->when($request->string('status')->toString() === 'active', fn ($query) => $query->active())
-            ->when($request->string('status')->toString() === 'returned', fn ($query) => $query->whereNotNull('returned_at'))
+            ->when($request->string('status')->toString() === 'returned', fn ($query) => $query->whereNotNull('return_date'))
             ->when($request->string('status')->toString() === 'overdue', fn ($query) => $query->overdue())
-            ->orderByDesc('borrowed_at')
-            ->orderByDesc('id');
+            ->orderByDesc('issue_date')
+            ->orderByDesc('loan_id');
 
         return LoanResource::collection($query->paginate(min($request->integer('per_page', 15), 100)));
     }
@@ -47,6 +49,20 @@ class LoanController extends Controller
         $this->authorize('view', $loan);
 
         return LoanResource::make($loan->load(self::RELATIONS));
+    }
+
+    public function update(UpdateLoanRequest $request, Loan $loan): LoanResource
+    {
+        return LoanResource::make($this->loans->update($loan, $request->validated())->load(self::RELATIONS));
+    }
+
+    public function destroy(Loan $loan): Response
+    {
+        $this->authorize('delete', $loan);
+
+        $this->loans->delete($loan);
+
+        return response()->noContent();
     }
 
     public function returnLoan(Loan $loan): LoanResource

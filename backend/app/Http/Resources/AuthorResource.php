@@ -15,13 +15,10 @@ class AuthorResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'bio' => $this->bio,
-            'birth_date' => $this->birth_date?->toDateString(),
+            'id' => $this->author_id,
+            'full_name' => $this->full_name,
+            'biography' => $this->biography,
             'books_count' => $this->whenCounted('books'),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
         ];
     }
 }

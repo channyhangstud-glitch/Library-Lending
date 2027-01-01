@@ -1,0 +1,116 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-27T14:49:32Z"
+ },
+ "title": "Library lending management",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1360,
+   "h": 1000,
+   "title": "Loans",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "IssueLoan.dc.html": {
+   "x": 1440,
+   "y": 0,
+   "w": 1360,
+   "h": 1000,
+   "title": "Issue a loan",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Books.dc.html": {
+   "x": 2880,
+   "y": 0,
+   "w": 1360,
+   "h": 1000,
+   "title": "Books",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "EditBook.dc.html": {
+   "x": 0,
+   "y": 1120,
+   "w": 1360,
+   "h": 1000,
+   "title": "Edit a book",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MemberDetail.dc.html": {
+   "x": 1440,
+   "y": 1120,
+   "w": 1360,
+   "h": 1000,
+   "title": "Member details",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DeleteBook.dc.html": {
+   "x": 2880,
+   "y": 1120,
+   "w": 1360,
+   "h": 1000,
+   "title": "Delete a book, blocked by copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Copies.dc.html": {
+   "x": 0,
+   "y": 2240,
+   "w": 1360,
+   "h": 1000,
+   "title": "Book copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RolePermissions.dc.html": {
+   "x": 1440,
+   "y": 2240,
+   "w": 1360,
+   "h": 1000,
+   "title": "Role permissions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone.dc.html": {
+   "x": 2880,
+   "y": 2240,
+   "w": 390,
+   "h": 844,
+   "title": "Loans on a phone",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "IssueLoan.dc.html",
+  "Books.dc.html",
+  "EditBook.dc.html",
+  "MemberDetail.dc.html",
+  "DeleteBook.dc.html",
+  "Copies.dc.html",
+  "RolePermissions.dc.html",
+  "Phone.dc.html"
+ ],
+ "notes": {
+  "t": {
+   "x": 0,
+   "y": -300,
+   "text": "Library lending management",
+   "kind": "title1",
+   "maxW": 4240
+  }
+ },
+ "designSystems": []
+}

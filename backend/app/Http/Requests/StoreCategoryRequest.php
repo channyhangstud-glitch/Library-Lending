@@ -22,8 +22,7 @@ class StoreCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [$this->required, 'string', 'max:255', Rule::unique('categories', 'name')->ignore($this->route('category'))],
-            'description' => ['nullable', 'string'],
+            'category_name' => [$this->required, 'string', 'max:100', Rule::unique('categories', 'category_name')->ignore($this->route('category'))],
         ];
     }
 }

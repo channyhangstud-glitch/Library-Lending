@@ -22,11 +22,10 @@ class StoreBookCopyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'book_id' => [$this->required, 'integer', Rule::exists('books', 'id')],
-            'barcode' => [$this->required, 'string', 'max:100', Rule::unique('book_copies', 'barcode')->ignore($this->route('book_copy'))],
+            'book_id' => [$this->required, 'integer', Rule::exists('books', 'book_id')],
+            'barcode' => [$this->required, 'string', 'max:50', Rule::unique('book_copies', 'barcode')->ignore($this->route('book_copy'))],
             'status' => ['sometimes', 'string', Rule::in(BookCopy::statuses())],
-            'location' => ['nullable', 'string', 'max:100'],
-            'acquired_at' => ['nullable', 'date'],
+            'shelf_location' => ['nullable', 'string', 'max:50'],
         ];
     }
 }

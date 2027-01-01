@@ -12,21 +12,32 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['book_id', 'barcode', 'status', 'location', 'acquired_at'])]
+#[Fillable(['book_id', 'barcode', 'shelf_location', 'status'])]
 class BookCopy extends Model
 {
-    public const STATUS_AVAILABLE = 'available';
+    public const STATUS_AVAILABLE = 'Available';
 
-    public const STATUS_BORROWED = 'borrowed';
+    public const STATUS_BORROWED = 'On Loan';
 
-    public const STATUS_RESERVED = 'reserved';
+    public const STATUS_RESERVED = 'Reserved';
 
-    public const STATUS_LOST = 'lost';
+    public const STATUS_LOST = 'Lost';
 
-    public const STATUS_DAMAGED = 'damaged';
+    public const STATUS_DAMAGED = 'Damaged';
 
     /** @use HasFactory<BookCopyFactory> */
     use HasFactory;
+
+    protected $primaryKey = 'copy_id';
+
+    public $timestamps = false;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => self::STATUS_AVAILABLE,
+    ];
 
     /**
      * @return list<string>
@@ -42,31 +53,19 @@ class BookCopy extends Model
         ];
     }
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'acquired_at' => 'date',
-        ];
-    }
-
     public function book(): BelongsTo
     {
-        return $this->belongsTo(Book::class);
+        return $this->belongsTo(Book::class, 'book_id');
     }
 
     public function loans(): HasMany
     {
-        return $this->hasMany(Loan::class);
+        return $this->hasMany(Loan::class, 'copy_id');
     }
 
     public function activeLoan(): HasOne
     {
-        return $this->hasOne(Loan::class)->whereNull('returned_at');
+        return $this->hasOne(Loan::class, 'copy_id')->whereNull('return_date');
     }
 
     #[Scope]

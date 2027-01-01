@@ -3,26 +3,24 @@
 namespace App\Services;
 
 use App\Models\User;
-use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class ApiTokenService
 {
+    private const TOKEN_NAME = 'api';
+
     public function issue(User $user): string
     {
-        $plainToken = Str::random(64);
+        $this->revoke($user);
 
-        $user->forceFill(['api_token' => hash('sha256', $plainToken)])->save();
-
-        return $plainToken;
+        return $user->createToken(self::TOKEN_NAME)->plainTextToken;
     }
 
     public function resolve(string $plainToken): ?User
     {
-        $hashedToken = hash('sha256', $plainToken);
+        $user = PersonalAccessToken::findToken($plainToken)?->tokenable()->with('role.permissions')->first();
 
-        $user = User::with('role.permissions')->where('api_token', $hashedToken)->first();
-
-        if ($user === null || ! hash_equals((string) $user->api_token, $hashedToken)) {
+        if (! $user instanceof User || ! $user->is_active) {
             return null;
         }
 
@@ -31,6 +29,6 @@ class ApiTokenService
 
     public function revoke(User $user): void
     {
-        $user->forceFill(['api_token' => null])->save();
+        $user->tokens()->delete();
     }
 }

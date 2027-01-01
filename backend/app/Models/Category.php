@@ -8,14 +8,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['name', 'description'])]
+#[Fillable(['category_name'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 
+    protected $primaryKey = 'category_id';
+
+    public $timestamps = false;
+
     public function books(): BelongsToMany
     {
-        return $this->belongsToMany(Book::class, 'book_categories')->withTimestamps();
+        return $this->belongsToMany(Book::class, 'book_categories', 'category_id', 'book_id');
     }
 }

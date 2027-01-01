@@ -19,14 +19,10 @@ class BookFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => fake()->sentence(3),
             'isbn' => (string) fake()->unique()->numerify('978##########'),
-            'publisher_id' => Publisher::factory(),
+            'title' => fake()->sentence(3),
             'publication_year' => fake()->numberBetween(1950, (int) date('Y')),
-            'edition' => fake()->numberBetween(1, 5).'th',
-            'language' => 'en',
-            'pages' => fake()->numberBetween(80, 900),
-            'description' => fake()->paragraph(),
+            'publisher_id' => Publisher::factory(),
         ];
     }
 }
