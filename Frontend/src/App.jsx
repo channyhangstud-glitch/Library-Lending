@@ -19,10 +19,10 @@ import { find, labelOf, loanTitle } from './lib/records.js'
 const ROUTES = NAV.flatMap((g) => g.items)
 
 export default function App() {
-  const { status, user, message, retry, signIn, signOut } = useSession()
+  const { status, user, message, retry, signIn, register, signOut } = useSession()
   if (status === 'checking') return <Message text="Loading…" />
   if (status === 'error') return <Message text={message} onRetry={retry} />
-  if (status === 'out') return <SignIn message={message} onSignIn={signIn} />
+  if (status === 'out') return <SignIn message={message} onSignIn={signIn} onRegister={register} />
 
   const routes = ROUTES.filter((r) => canView(user, r))
   if (!routes.length) return <Message text="Your role has no access yet. Ask an administrator." onRetry={signOut} retryLabel="Sign out" />

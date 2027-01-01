@@ -23,6 +23,7 @@ export function useSession() {
     ...state,
     retry: check,
     signIn: async (email, password) => setState({ status: 'in', user: await api.signIn(email, password), message: '' }),
+    register: async (account) => setState({ status: 'in', user: await api.register(account), message: '' }),
     signOut: async () => {
       await api.signOut().catch(() => {})
       out()
