@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { canManage, canView } from './access.js'
-import { fromApi, loadTable, request, save, session, toApi } from './api.js'
+import { fromApi, loadTable, register, request, save, session, toApi } from './api.js'
 
 const answer = (status, json) => ({ ok: status < 400, status, json: async () => { if (json === undefined) throw new Error('no body'); return json } })
 const sent = (i) => { const [url, o] = fetch.mock.calls[i]; return [o.method, url, o.body && JSON.parse(o.body)] }
@@ -44,6 +44,14 @@ describe('requests', () => {
   it('gives each form field its own message', async () => {
     fetch.mockResolvedValue(answer(422, { message: 'Bad', errors: { isbn: ['Taken'], 'authors.0': ['Unknown'] } }))
     await expect(request('POST', '/books', {})).rejects.toMatchObject({ fields: { isbn: 'Taken', authors: 'Unknown' } })
+  })
+  it('creates an account and signs in to it', async () => {
+    const account = { username: 'new', email: 'new@example.org', password: 'secret123', password_confirmation: 'secret123' }
+    fetch.mockResolvedValueOnce(answer(201, { token: 'fresh' }))
+    fetch.mockResolvedValueOnce(answer(200, { data: { id: 5 } }))
+    expect(await register(account)).toEqual({ id: 5 })
+    expect(sent(0)).toEqual(['POST', '/api/v1/register', account])
+    expect(fetch.mock.calls[1][1].headers.Authorization).toBe('Bearer fresh')
   })
   it('signs out when the token is no longer valid', async () => {
     session.token = 'old'

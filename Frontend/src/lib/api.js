@@ -116,6 +116,13 @@ export async function signIn(email, password) {
   return me()
 }
 
+/** Makes a Member account and signs in to it. */
+export async function register(account) {
+  session.token = null
+  session.token = (await request('POST', '/register', account)).token
+  return me()
+}
+
 export async function signOut() {
   try {
     await request('POST', '/logout')

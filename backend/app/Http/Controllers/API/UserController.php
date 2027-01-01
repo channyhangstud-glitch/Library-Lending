@@ -26,7 +26,7 @@ class UserController extends Controller
             ->with('role')
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = '%'.$request->string('search').'%';
-                $query->where(fn ($query) => $query->where('username', 'like', $search)->orWhere('email', 'like', $search));
+                $query->where(fn ($query) => $query->whereLike('username', $search)->orWhereLike('email', $search));
             })
             ->orderBy('username')
             ->orderBy('user_id');

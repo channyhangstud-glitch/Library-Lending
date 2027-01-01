@@ -29,7 +29,7 @@ class BookController extends Controller
             ->withCount(['copies', 'availableCopies'])
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = '%'.$request->string('search').'%';
-                $query->where(fn ($query) => $query->where('title', 'like', $search)->orWhere('isbn', 'like', $search));
+                $query->where(fn ($query) => $query->whereLike('title', $search)->orWhereLike('isbn', $search));
             })
             ->when($request->filled('publisher_id'), fn ($query) => $query->where('publisher_id', $request->integer('publisher_id')))
             ->when($request->filled('author_id'), fn ($query) => $query->whereHas('authors', fn ($query) => $query->whereKey($request->integer('author_id'))))

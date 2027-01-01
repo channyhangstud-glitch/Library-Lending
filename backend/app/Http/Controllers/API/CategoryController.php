@@ -22,7 +22,7 @@ class CategoryController extends Controller
         $query = Category::query()
             ->withCount('books')
             ->when($request->filled('search'), function ($query) use ($request): void {
-                $query->where('category_name', 'like', '%'.$request->string('search').'%');
+                $query->whereLike('category_name', '%'.$request->string('search').'%');
             })
             ->orderBy('category_name')
             ->orderBy('category_id');

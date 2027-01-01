@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 class AdminUserSeeder extends Seeder
 {
     /**
-     * Give the local admin account a working test password, unless it already has one.
+     * Give the admin account the SEED_PASSWORD from .env, unless it already has a password.
      */
     public function run(): void
     {
@@ -23,7 +23,7 @@ class AdminUserSeeder extends Seeder
         $admin->fill([
             'username' => $admin->username ?? 'admin',
             'role_id' => $admin->role_id ?? Role::where('role_name', Role::ADMINISTRATOR)->value('role_id'),
-            'password_hash' => 'password',
+            'password_hash' => config('app.seed_password'),
         ])->save();
     }
 }

@@ -22,7 +22,7 @@ class PublisherController extends Controller
         $query = Publisher::query()
             ->withCount('books')
             ->when($request->filled('search'), function ($query) use ($request): void {
-                $query->where('publisher_name', 'like', '%'.$request->string('search').'%');
+                $query->whereLike('publisher_name', '%'.$request->string('search').'%');
             })
             ->orderBy('publisher_name')
             ->orderBy('publisher_id');
